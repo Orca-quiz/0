@@ -1,179 +1,445 @@
-import React, { useState } from "react";
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orca Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-// Single-file React component (TailwindCSS assumed available)
-// Exports default component that renders a 10-question orca quiz
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
 
-export default function OrcaQuiz() {
-  const questions = [
-    {
-      q: "Wie nennt man Orcas noch häufig?",
-      choices: ["Blauwale", "Killerwale", "Delfine", "Pottwale"],
-      a: 1,
-    },
-    {
-      q: "Welche Farbe haben Orcas typischerweise?",
-      choices: ["Grau und Blau", "Schwarz und Weiß", "Braun und Gelb", "Grün und Weiß"],
-      a: 1,
-    },
-    {
-      q: "Orcas gehören biologisch zur Familie der...",
-      choices: ["Haie", "Seelöwen", "Delfine", "Robben"],
-      a: 2,
-    },
-    {
-      q: "Wie jagen Orcas meistens?",
-      choices: ["Einzeln, per Zufall", "In Gruppen (Pod)", "Nur nachts", "Mit Netzen"],
-      a: 1,
-    },
-    {
-      q: "Welches ist eine bekannte Jagdtechnik von Orcas?",
-      choices: ["Sandsturm-Dive", "Wellenreiten (Strandjagd)", "Ameisen-Methode", "Korallenversteck"],
-      a: 1,
-    },
-    {
-      q: "Wo sind Orcas nicht anzutreffen?",
-      choices: ["In allen Ozeanen", "In Süßwasserseen", "In polaren Regionen", "An Küsten"],
-      a: 1,
-    },
-    {
-      q: "Welche Nahrung steht oft auf dem Speiseplan?",
-      choices: ["Eichenblätter", "Fische und Robben", "Gräser", "Insekten"],
-      a: 1,
-    },
-    {
-      q: "Orca-Gruppen werden meist bezeichnet als...",
-      choices: ["Schwarm", "Herd", "Pod", "Rudel"],
-      a: 2,
-    },
-    {
-      q: "Wie kommunizieren Orcas überwiegend?",
-      choices: ["Per Leuchtzeichen", "Mit Klicks und Pfeiftönen", "Mit Farben", "Mit Duftstoffen"],
-      a: 1,
-    },
-    {
-      q: "Welche Eigenschaft ist bei Orcas typisch?",
-      choices: ["Strikte Sozialstruktur", "Einzelgänger ohne Bande", "Kein Gehör", "Nur Pflanzenfresser"],
-      a: 0,
-    },
-  ];
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
 
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [finished, setFinished] = useState(false);
-  const [showAnswer, setShowAnswer] = useState(false);
+        .header {
+            text-align: center;
+            padding: 50px 0;
+        }
 
-  function handleSelect(i: number) {
-    if (selected !== null) return;
-    setSelected(i);
-    setShowAnswer(true);
-    if (i === questions[index].a) setScore((s) => s + 1);
-  }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
 
-  function next() {
-    setSelected(null);
-    setShowAnswer(false);
-    if (index + 1 >= questions.length) {
-      setFinished(true);
-    } else {
-      setIndex((n) => n + 1);
-    }
-  }
+        .subtitle {
+            color: #9ca3af;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
 
-  function restart() {
-    setIndex(0);
-    setSelected(null);
-    setScore(0);
-    setFinished(false);
-    setShowAnswer(false);
-  }
+        .quiz-box {
+            background-color: #111;
+            border: 2px solid #374151;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
 
-  // Simple decorative SVG orca (white shapes on transparent) reused across the page
-  const OrcaSVG = ({ size = 120 }: { size?: number }) => (
-    <svg width={size} height={size / 2} viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-      <rect width="100%" height="100%" fill="transparent" />
-      <g transform="translate(0,10)">
-        <path d="M10 40 C30 0, 120 0, 150 40 C120 30, 60 50, 10 40 Z" fill="white" />
-        <circle cx="60" cy="30" r="6" fill="black" />
-        <ellipse cx="140" cy="20" rx="12" ry="20" fill="white" transform="rotate(20 140 20)" />
-        <path d="M20 50 C40 62, 80 70, 140 62" stroke="white" strokeWidth="6" fill="none" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
+        .progress-section {
+            margin-bottom: 30px;
+        }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-black text-white p-4">
-      <div className="w-full max-w-3xl bg-black/90 border border-white/10 rounded-2xl p-6 shadow-xl">
-        <header className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-16 h-10 flex items-center justify-center bg-white/5 rounded">
-              <OrcaSVG size={80} />
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: #9ca3af;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            background-color: #1f2937;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #3b82f6;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 20px;
+            font-size: 1.1rem;
+            border: 2px solid #374151;
+            background-color: #1f2937;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background-color: #374151;
+            border-color: #4b5563;
+        }
+
+        .answer-btn.correct {
+            background-color: #065f46;
+            border-color: #059669;
+        }
+
+        .answer-btn.wrong {
+            background-color: #7f1d1d;
+            border-color: #dc2626;
+        }
+
+        .answer-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .icon {
+            font-size: 1.5rem;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .next-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 30px;
+        }
+
+        .result-score {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            color: #60a5fa;
+            font-weight: bold;
+        }
+
+        .result-message {
+            font-size: 1.3rem;
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background-color: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .restart-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            .quiz-box {
+                padding: 25px;
+            }
+            .question {
+                font-size: 1.2rem;
+            }
+            .answer-btn {
+                padding: 15px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐋 ORCA QUIZ 🐋</h1>
+            <p class="subtitle">sooo joel wenn du nicht mindestens 8 fragen richtig hast solltest du dir auch mal lieber paar orca docus angucken</p>
+        </div>
+
+        <div class="quiz-box">
+            <!-- Quiz Screen -->
+            <div id="quiz-screen">
+                <div class="progress-section">
+                    <div class="progress-info">
+                        <span id="question-counter">Frage 1/10</span>
+                        <span id="score-display">Punkte: 0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <h2 class="question" id="question-text"></h2>
+
+                <div class="answers" id="answers-container"></div>
+
+                <button class="next-btn hidden" id="next-btn">Nächste Frage</button>
             </div>
-            <h1 className="text-xl font-semibold">Orca Quiz</h1>
-          </div>
-          <div className="text-sm text-white/60">Frage {index + 1}/{questions.length}</div>
-        </header>
 
-        {!finished ? (
-          <main>
-            <section className="mb-4">
-              <p className="text-lg font-medium">{questions[index].q}</p>
-            </section>
-
-            <section className="grid gap-3">
-              {questions[index].choices.map((c, i) => {
-                const isCorrect = i === questions[index].a;
-                const picked = selected === i;
-                const base = "flex items-center justify-between p-3 rounded cursor-pointer border";
-                let cls = base + " border-white/10 bg-white/5";
-                if (showAnswer) {
-                  if (isCorrect) cls = base + " border-green-400 bg-green-600/20";
-                  else if (picked) cls = base + " border-red-400 bg-red-600/20";
-                } else if (picked) cls = base + " ring-2 ring-white/20";
-
-                return (
-                  <button
-                    key={i}
-                    className={cls}
-                    onClick={() => handleSelect(i)}
-                    disabled={selected !== null}
-                    aria-pressed={picked}
-                  >
-                    <span>{String.fromCharCode(65 + i)}.</span>
-                    <span className="max-w-[80%] text-left">{c}</span>
-                  </button>
-                );
-              })}
-            </section>
-
-            <footer className="flex items-center justify-between mt-6">
-              <div className="text-sm text-white/60">Punkte: {score}</div>
-              <div className="flex gap-2">
-                <button
-                  className="px-4 py-2 rounded bg-white/6 border border-white/10 text-sm"
-                  onClick={next}
-                  disabled={!showAnswer}
-                >
-                  {index + 1 === questions.length ? "Fertig" : "Weiter"}
-                </button>
-              </div>
-            </footer>
-          </main>
-        ) : (
-          <div className="text-center py-12">
-            <OrcaSVG size={140} />
-            <h2 className="text-2xl font-semibold mt-6">Ergebnis</h2>
-            <p className="mt-2 text-lg">Du hast {score} von {questions.length} Punkten erreicht.</p>
-            <div className="mt-6 flex justify-center gap-3">
-              <button className="px-4 py-2 rounded bg-white/6 border border-white/10" onClick={restart}>
-                Nochmal
-              </button>
+            <!-- Result Screen -->
+            <div id="result-screen" class="result-screen hidden">
+                <h2>Quiz beendet! 🎉</h2>
+                <div class="result-emoji" id="result-emoji">🌟</div>
+                <p class="result-score">
+                    Du hast <span class="score-number" id="final-score">0</span> von <span>10</span> Fragen richtig beantwortet!
+                </p>
+                <p class="result-message" id="result-message"></p>
+                <button class="restart-btn" onclick="restartQuiz()">Quiz wiederholen</button>
             </div>
-          </div>
-        )}
-
-        <div className="mt-8 text-xs text-white/40">Design: schwarz/weiß. Orca-Illustrationen sind dekorativ (SVG).</div>
-      </div>
+        </div>
     </div>
-  );
-}
+
+    <script>
+        const questions = [
+            {
+                question: "Wie schnell können Orcas schwimmen?",
+                answers: [
+                    { text: "Bis zu 30 km/h", correct: false },
+                    { text: "Bis zu 55 km/h", correct: true },
+                    { text: "Bis zu 80 km/h", correct: false },
+                    { text: "Bis zu 100 km/h", correct: false }
+                ]
+            },
+            {
+                question: "Wie nennt man eine Gruppe von Orcas?",
+                answers: [
+                    { text: "Herde", correct: false },
+                    { text: "Schule", correct: false },
+                    { text: "Pod", correct: true },
+                    { text: "Rudel", correct: false }
+                ]
+            },
+            {
+                question: "Was fressen Orcas hauptsächlich?",
+                answers: [
+                    { text: "Nur Plankton", correct: false },
+                    { text: "Fische, Robben und manchmal andere Wale", correct: true },
+                    { text: "Nur Algen", correct: false },
+                    { text: "Nur Krill", correct: false }
+                ]
+            },
+            {
+                question: "Wie tief können Orcas tauchen?",
+                answers: [
+                    { text: "Bis zu 50 Meter", correct: false },
+                    { text: "Bis zu 100 Meter", correct: false },
+                    { text: "Bis zu 300 Meter", correct: true },
+                    { text: "Bis zu 1000 Meter", correct: false }
+                ]
+            },
+            {
+                question: "Wie alt können Orcas in freier Wildbahn werden?",
+                answers: [
+                    { text: "Bis zu 30 Jahre", correct: false },
+                    { text: "Bis zu 50 Jahre", correct: false },
+                    { text: "Weibchen bis zu 90 Jahre, Männchen bis zu 60 Jahre", correct: true },
+                    { text: "Bis zu 150 Jahre", correct: false }
+                ]
+            },
+            {
+                question: "Wie kommunizieren Orcas miteinander?",
+                answers: [
+                    { text: "Durch Lichtsignale", correct: false },
+                    { text: "Durch Klicklaute und Pfeiftöne", correct: true },
+                    { text: "Durch elektrische Impulse", correct: false },
+                    { text: "Sie kommunizieren nicht", correct: false }
+                ]
+            },
+            {
+                question: "Wie groß können männliche Orcas werden?",
+                answers: [
+                    { text: "Bis zu 5 Meter", correct: false },
+                    { text: "Bis zu 7 Meter", correct: false },
+                    { text: "Bis zu 9 Meter", correct: true },
+                    { text: "Bis zu 12 Meter", correct: false }
+                ]
+            },
+            {
+                question: "Wie viel wiegen ausgewachsene Orcas?",
+                answers: [
+                    { text: "Bis zu 2 Tonnen", correct: false },
+                    { text: "Bis zu 6 Tonnen", correct: true },
+                    { text: "Bis zu 10 Tonnen", correct: false },
+                    { text: "Bis zu 15 Tonnen", correct: false }
+                ]
+            },
+            {
+                question: "Haben Orcas natürliche Feinde?",
+                answers: [
+                    { text: "Ja, Haie", correct: false },
+                    { text: "Ja, größere Wale", correct: false },
+                    { text: "Nein, sie stehen an der Spitze der Nahrungskette", correct: true },
+                    { text: "Ja, Krokodile", correct: false }
+                ]
+            },
+            {
+                question: "Wie lange können Orcas die Luft anhalten?",
+                answers: [
+                    { text: "Bis zu 5 Minuten", correct: false },
+                    { text: "Bis zu 15 Minuten", correct: true },
+                    { text: "Bis zu 30 Minuten", correct: false },
+                    { text: "Bis zu 60 Minuten", correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            const question = questions[currentQuestion];
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('question-counter').textContent = `Frage ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('score-display').textContent = `Punkte: ${score}`;
+            
+            const progressPercent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = progressPercent + '%';
+
+            const answersContainer = document.getElementById('answers-container');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.innerHTML = `<span>${answer.text}</span>`;
+                btn.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').classList.add('hidden');
+            answered = false;
+        }
+
+        function selectAnswer(index) {
+            if (answered) return;
+            answered = true;
+
+            const question = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.answer-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (question.answers[i].correct) {
+                    btn.classList.add('correct');
+                    btn.innerHTML += '<span class="icon">✓</span>';
+                } else if (i === index) {
+                    btn.classList.add('wrong');
+                    btn.innerHTML += '<span class="icon">✗</span>';
+                }
+            });
+
+            if (question.answers[index].correct) {
+                score++;
+                document.getElementById('score-display').textContent = `Punkte: ${score}`;
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = currentQuestion + 1 === questions.length ? 'Ergebnis anzeigen' : 'Nächste Frage';
+            nextBtn.onclick = nextQuestion;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+
+            const resultEmoji = document.getElementById('result-emoji');
+            const resultMessage = document.getElementById('result-message');
+
+            if (score === questions.length) {
+                resultEmoji.textContent = '🏆';
+                resultMessage.textContent = 'Ergebnis: Glück nichts weiter bild dir nichts drauf ein';
+            } else if (score >= questions.length / 2) {
+                resultEmoji.textContent = '🌟';
+                resultMessage.textContent = 'Ergebnis: naja guck mal lieber docu du hund';
+            } else {
+                resultEmoji.textContent = '📚';
+                resultMessage.textContent = 'Ergebnis: Dumm wie ein Hund';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Start Quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
