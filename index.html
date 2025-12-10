@@ -1,0 +1,179 @@
+import React, { useState } from "react";
+
+// Single-file React component (TailwindCSS assumed available)
+// Exports default component that renders a 10-question orca quiz
+
+export default function OrcaQuiz() {
+  const questions = [
+    {
+      q: "Wie nennt man Orcas noch häufig?",
+      choices: ["Blauwale", "Killerwale", "Delfine", "Pottwale"],
+      a: 1,
+    },
+    {
+      q: "Welche Farbe haben Orcas typischerweise?",
+      choices: ["Grau und Blau", "Schwarz und Weiß", "Braun und Gelb", "Grün und Weiß"],
+      a: 1,
+    },
+    {
+      q: "Orcas gehören biologisch zur Familie der...",
+      choices: ["Haie", "Seelöwen", "Delfine", "Robben"],
+      a: 2,
+    },
+    {
+      q: "Wie jagen Orcas meistens?",
+      choices: ["Einzeln, per Zufall", "In Gruppen (Pod)", "Nur nachts", "Mit Netzen"],
+      a: 1,
+    },
+    {
+      q: "Welches ist eine bekannte Jagdtechnik von Orcas?",
+      choices: ["Sandsturm-Dive", "Wellenreiten (Strandjagd)", "Ameisen-Methode", "Korallenversteck"],
+      a: 1,
+    },
+    {
+      q: "Wo sind Orcas nicht anzutreffen?",
+      choices: ["In allen Ozeanen", "In Süßwasserseen", "In polaren Regionen", "An Küsten"],
+      a: 1,
+    },
+    {
+      q: "Welche Nahrung steht oft auf dem Speiseplan?",
+      choices: ["Eichenblätter", "Fische und Robben", "Gräser", "Insekten"],
+      a: 1,
+    },
+    {
+      q: "Orca-Gruppen werden meist bezeichnet als...",
+      choices: ["Schwarm", "Herd", "Pod", "Rudel"],
+      a: 2,
+    },
+    {
+      q: "Wie kommunizieren Orcas überwiegend?",
+      choices: ["Per Leuchtzeichen", "Mit Klicks und Pfeiftönen", "Mit Farben", "Mit Duftstoffen"],
+      a: 1,
+    },
+    {
+      q: "Welche Eigenschaft ist bei Orcas typisch?",
+      choices: ["Strikte Sozialstruktur", "Einzelgänger ohne Bande", "Kein Gehör", "Nur Pflanzenfresser"],
+      a: 0,
+    },
+  ];
+
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [showAnswer, setShowAnswer] = useState(false);
+
+  function handleSelect(i: number) {
+    if (selected !== null) return;
+    setSelected(i);
+    setShowAnswer(true);
+    if (i === questions[index].a) setScore((s) => s + 1);
+  }
+
+  function next() {
+    setSelected(null);
+    setShowAnswer(false);
+    if (index + 1 >= questions.length) {
+      setFinished(true);
+    } else {
+      setIndex((n) => n + 1);
+    }
+  }
+
+  function restart() {
+    setIndex(0);
+    setSelected(null);
+    setScore(0);
+    setFinished(false);
+    setShowAnswer(false);
+  }
+
+  // Simple decorative SVG orca (white shapes on transparent) reused across the page
+  const OrcaSVG = ({ size = 120 }: { size?: number }) => (
+    <svg width={size} height={size / 2} viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+      <rect width="100%" height="100%" fill="transparent" />
+      <g transform="translate(0,10)">
+        <path d="M10 40 C30 0, 120 0, 150 40 C120 30, 60 50, 10 40 Z" fill="white" />
+        <circle cx="60" cy="30" r="6" fill="black" />
+        <ellipse cx="140" cy="20" rx="12" ry="20" fill="white" transform="rotate(20 140 20)" />
+        <path d="M20 50 C40 62, 80 70, 140 62" stroke="white" strokeWidth="6" fill="none" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-black text-white p-4">
+      <div className="w-full max-w-3xl bg-black/90 border border-white/10 rounded-2xl p-6 shadow-xl">
+        <header className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-16 h-10 flex items-center justify-center bg-white/5 rounded">
+              <OrcaSVG size={80} />
+            </div>
+            <h1 className="text-xl font-semibold">Orca Quiz</h1>
+          </div>
+          <div className="text-sm text-white/60">Frage {index + 1}/{questions.length}</div>
+        </header>
+
+        {!finished ? (
+          <main>
+            <section className="mb-4">
+              <p className="text-lg font-medium">{questions[index].q}</p>
+            </section>
+
+            <section className="grid gap-3">
+              {questions[index].choices.map((c, i) => {
+                const isCorrect = i === questions[index].a;
+                const picked = selected === i;
+                const base = "flex items-center justify-between p-3 rounded cursor-pointer border";
+                let cls = base + " border-white/10 bg-white/5";
+                if (showAnswer) {
+                  if (isCorrect) cls = base + " border-green-400 bg-green-600/20";
+                  else if (picked) cls = base + " border-red-400 bg-red-600/20";
+                } else if (picked) cls = base + " ring-2 ring-white/20";
+
+                return (
+                  <button
+                    key={i}
+                    className={cls}
+                    onClick={() => handleSelect(i)}
+                    disabled={selected !== null}
+                    aria-pressed={picked}
+                  >
+                    <span>{String.fromCharCode(65 + i)}.</span>
+                    <span className="max-w-[80%] text-left">{c}</span>
+                  </button>
+                );
+              })}
+            </section>
+
+            <footer className="flex items-center justify-between mt-6">
+              <div className="text-sm text-white/60">Punkte: {score}</div>
+              <div className="flex gap-2">
+                <button
+                  className="px-4 py-2 rounded bg-white/6 border border-white/10 text-sm"
+                  onClick={next}
+                  disabled={!showAnswer}
+                >
+                  {index + 1 === questions.length ? "Fertig" : "Weiter"}
+                </button>
+              </div>
+            </footer>
+          </main>
+        ) : (
+          <div className="text-center py-12">
+            <OrcaSVG size={140} />
+            <h2 className="text-2xl font-semibold mt-6">Ergebnis</h2>
+            <p className="mt-2 text-lg">Du hast {score} von {questions.length} Punkten erreicht.</p>
+            <div className="mt-6 flex justify-center gap-3">
+              <button className="px-4 py-2 rounded bg-white/6 border border-white/10" onClick={restart}>
+                Nochmal
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-8 text-xs text-white/40">Design: schwarz/weiß. Orca-Illustrationen sind dekorativ (SVG).</div>
+      </div>
+    </div>
+  );
+}
